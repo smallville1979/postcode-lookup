@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Local Help by Postcode UK — Skint But Sorted</title>
+<meta name="description" content="Enter your postcode to find your local council, food banks, housing office, Citizens Advice and benefits support near you. Free, no sign-up.">
+<meta property="og:title" content="Find Local Help by Postcode — Skint But Sorted">
+<meta property="og:description" content="Postcode lookup — find your council, food banks, housing, and benefits support in your area. Instant results.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://smallville1979.github.io/postcode-lookup/">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f9fa;color:#222;line-height:1.6}
+  header{background:#1a1a2e;color:#fff;padding:1.5rem 1rem;text-align:center}
+  header h1{font-size:1.6rem;margin-bottom:0.3rem}
+  header p{opacity:0.85;font-size:0.95rem}
+  .container{max-width:680px;margin:0 auto;padding:1.5rem 1rem}
+  .search-card{background:#fff;border-radius:10px;padding:1.75rem;margin-bottom:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+  .search-row{display:flex;gap:0.75rem;flex-wrap:wrap}
+  #postcodeInput{flex:1;min-width:160px;padding:0.75rem 1rem;border:2px solid #ddd;border-radius:8px;font-size:1.1rem;letter-spacing:0.05em;text-transform:uppercase}
+  #postcodeInput:focus{outline:none;border-color:#1a1a2e}
+  #searchBtn{padding:0.75rem 1.5rem;background:#e63946;color:#fff;border:none;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:background 0.2s}
+  #searchBtn:hover{background:#c1121f}
+  #searchBtn:disabled{background:#aaa;cursor:not-allowed}
+  #error{color:#c1121f;font-size:0.88rem;margin-top:0.5rem;display:none}
+  #loading{text-align:center;padding:1.5rem;display:none;color:#666}
+  .spinner{display:inline-block;width:24px;height:24px;border:3px solid #ddd;border-top-color:#1a1a2e;border-radius:50%;animation:spin 0.8s linear infinite;margin-right:0.5rem;vertical-align:middle}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #results{display:none}
+  .result-card{background:#fff;border-radius:10px;padding:1.25rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+  .result-card h2{font-size:1rem;color:#1a1a2e;margin-bottom:0.75rem;display:flex;align-items:center;gap:0.5rem}
+  .result-card h2 .icon{font-size:1.2rem}
+  .info-row{display:flex;justify-content:space-between;align-items:flex-start;padding:0.4rem 0;border-bottom:1px solid #f0f0f0;font-size:0.9rem}
+  .info-row:last-child{border-bottom:none}
+  .info-label{color:#666;flex:0 0 130px}
+  .info-value{flex:1;text-align:right;font-weight:600}
+  .info-value a{color:#1a1a2e;text-decoration:none;font-weight:600}
+  .info-value a:hover{text-decoration:underline}
+  .link-list{list-style:none;padding:0}
+  .link-list li{padding:0.4rem 0;border-bottom:1px solid #f0f0f0;font-size:0.9rem}
+  .link-list li:last-child{border-bottom:none}
+  .link-list a{color:#1a1a2e;text-decoration:none;font-weight:600;display:flex;align-items:center;gap:0.4rem}
+  .link-list a:hover{text-decoration:underline}
+  .badge{display:inline-block;background:#2ec4b6;color:#fff;font-size:0.72rem;padding:0.15rem 0.5rem;border-radius:99px;font-weight:700;margin-left:0.4rem}
+  .region-banner{background:#1a1a2e;color:#fff;border-radius:8px;padding:0.9rem 1.1rem;margin-bottom:1rem;display:flex;align-items:center;gap:0.75rem}
+  .region-banner .region-name{font-weight:700;font-size:1.05rem}
+  .region-banner .region-meta{font-size:0.85rem;opacity:0.8}
+  .tip-box{background:#fff8e1;border:1px solid #ffd54f;border-radius:8px;padding:0.9rem;font-size:0.85rem;margin-top:0.5rem}
+  nav.network{background:#1a1a2e;padding:1rem;text-align:center}
+  nav.network a{color:#ccc;text-decoration:none;margin:0 0.5rem;font-size:0.83rem}
+  nav.network a:hover{color:#fff}
+  footer{background:#1a1a2e;color:#aaa;text-align:center;padding:1.5rem 1rem;font-size:0.82rem}
+  .popular{margin-top:1rem}
+  .popular p{font-size:0.85rem;color:#888;margin-bottom:0.5rem}
+  .chip-row{display:flex;flex-wrap:wrap;gap:0.4rem}
+  .chip{background:#e8e9f5;color:#1a1a2e;border:none;border-radius:99px;padding:0.35rem 0.85rem;font-size:0.82rem;cursor:pointer;font-weight:600;transition:background 0.15s}
+  .chip:hover{background:#c8caeb}
+</style>
+</head>
+<body>
+
+<article aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
+<h2>Find Local Benefits Help by Postcode</h2>
+<p>How do I find my local council for benefits? Enter your postcode to find which local authority covers your area. Your council administers Council Tax Reduction, Housing Benefit, and the Household Support Fund in your area.</p>
+<p>Where is my nearest food bank? The Trussell Trust operates over 1,400 food bank centres across the UK. Enter your postcode to find your nearest centre. You will need a voucher from a referral agency such as a GP, social worker, or Citizens Advice.</p>
+<p>Where is my nearest Citizens Advice? Citizens Advice has over 300 local offices in England and Wales providing free, impartial advice on benefits, debt, housing, and employment. Find your nearest office at citizensadvice.org.uk.</p>
+<p>What is the Household Support Fund? The Household Support Fund (HSF) is government funding distributed by local councils to help households in financial hardship. It can cover food, energy, and essential items. Check with your local council.</p>
+</article>
+
+<header>
+  <h1>Find Local Help by Postcode</h1>
+  <p>Find your council, food banks, housing office &amp; benefits support near you</p>
+</header>
+
+<div class="container">
+  <div class="search-card">
+    <label for="postcodeInput" style="display:block;font-weight:700;margin-bottom:0.6rem;font-size:0.95rem">Enter your postcode</label>
+    <div class="search-row">
+      <input type="text" id="postcodeInput" placeholder="e.g. NE1 1AA" maxlength="8" autocomplete="postal-code" inputmode="text">
+      <button id="searchBtn" onclick="lookupPostcode()">Find local help →</button>
+    </div>
+    <div id="error">Please enter a valid UK postcode.</div>
+    <div class="popular">
+      <p>Try an example:</p>
+      <div class="chip-row">
+        <button class="chip" onclick="setPostcode('NE1 1AA')">NE1 1AA</button>
+        <button class="chip" onclick="setPostcode('LS1 1BA')">LS1 1BA</button>
+        <button class="chip" onclick="setPostcode('E1 6RF')">E1 6RF</button>
+        <button class="chip" onclick="setPostcode('M1 1AE')">M1 1AE</button>
+        <button class="chip" onclick="setPostcode('B1 1BB')">B1 1BB</button>
+        <button class="chip" onclick="setPostcode('CF10 1EP')">CF10 1EP</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading"><span class="spinner"></span> Looking up your postcode...</div>
+
+  <div id="results">
+    <div class="region-banner">
+      <div>
+        <div class="region-name" id="areaName">—</div>
+        <div class="region-meta" id="areaMeta">—</div>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <h2><span class="icon">🏛️</span> Your Local Council</h2>
+      <div class="info-row">
+        <span class="info-label">Council</span>
+        <span class="info-value" id="councilName">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Benefits support</span>
+        <span class="info-value"><a id="councilBenefits" href="#" target="_blank" rel="noopener">Council benefits page →</a></span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Council Tax Reduction</span>
+        <span class="info-value"><a id="councilCTR" href="#" target="_blank" rel="noopener">Apply for CTR →</a></span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Housing support</span>
+        <span class="info-value"><a id="councilHousing" href="#" target="_blank" rel="noopener">Housing help →</a></span>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <h2><span class="icon">🍞</span> Food Banks Near You</h2>
+      <ul class="link-list">
+        <li><a id="trussellLink" href="#" target="_blank" rel="noopener">🔍 Trussell Trust food banks near you →</a></li>
+        <li><a id="ifanLink" href="#" target="_blank" rel="noopener">🔍 Independent food banks near you (IFAN) →</a></li>
+        <li><a href="https://smallville1979.github.io/need-food/" target="_blank" rel="noopener">📋 Full food bank guide (Skint But Sorted) →</a></li>
+      </ul>
+      <div class="tip-box">💡 You usually need a referral to use a food bank. Your GP, social worker, housing officer, or Citizens Advice can issue one.</div>
+    </div>
+
+    <div class="result-card">
+      <h2><span class="icon">📋</span> Benefits &amp; Advice Near You</h2>
+      <ul class="link-list">
+        <li><a id="cabLink" href="#" target="_blank" rel="noopener">🏢 Citizens Advice near you →</a></li>
+        <li><a id="hsf" href="#" target="_blank" rel="noopener">💰 Household Support Fund — your council →</a></li>
+        <li><a href="https://www.gov.uk/universal-credit" target="_blank" rel="noopener">📝 Apply for Universal Credit →</a></li>
+        <li><a href="https://smallville1979.github.io/benefits-calculator/" target="_blank" rel="noopener">🧮 Free Benefits Calculator →</a></li>
+      </ul>
+    </div>
+
+    <div class="result-card">
+      <h2><span class="icon">⚡</span> Cheaper Bills</h2>
+      <ul class="link-list">
+        <li><a href="https://smallville1979.github.io/social-tariffs/" target="_blank" rel="noopener">📡 Social tariffs — cheaper broadband &amp; water →</a></li>
+        <li><a href="https://www.gov.uk/the-warm-home-discount-scheme" target="_blank" rel="noopener">🔥 Warm Home Discount (£150 off energy) →</a></li>
+        <li><a href="https://www.gov.uk/cold-weather-payment" target="_blank" rel="noopener">❄️ Cold Weather Payments →</a></li>
+      </ul>
+    </div>
+
+    <div class="result-card" id="regionalCard" style="display:none">
+      <h2><span class="icon">📍</span> Your Regional Guide</h2>
+      <ul class="link-list" id="regionalLinks"></ul>
+    </div>
+
+    <div style="text-align:center;margin-top:1rem">
+      <button onclick="resetSearch()" style="background:none;border:2px solid #1a1a2e;color:#1a1a2e;border-radius:6px;padding:0.5rem 1.4rem;cursor:pointer;font-size:0.9rem;font-weight:600">← Search another postcode</button>
+    </div>
+  </div>
+</div>
+
+<nav class="network">
+  <strong style="color:#fff;font-size:0.85rem">Skint But Sorted Network:</strong><br>
+  <a href="https://smallville1979.github.io/benefits-guide/">Benefits Guide</a>
+  <a href="https://smallville1979.github.io/benefits-calculator/">Benefits Calculator</a>
+  <a href="https://smallville1979.github.io/need-food/">Food Banks</a>
+  <a href="https://smallville1979.github.io/social-tariffs/">Social Tariffs</a>
+  <a href="https://smallville1979.github.io/bank-holiday-payments/">Payment Dates</a>
+  <a href="https://smallville1979.github.io/homeless-help/">Homeless Help</a>
+  <a href="https://smallville1979.github.io/mentalhealthhelp/">Mental Health</a>
+  <a href="https://smallville1979.github.io/scamwatch/">Scam Watch</a>
+  <a href="https://smallville1979.github.io/uk-jobs-guide/">Jobs Guide</a>
+  <a href="https://smallville1979.github.io/north-east-benefits/">North East</a>
+  <a href="https://smallville1979.github.io/yorkshire-benefits/">Yorkshire</a>
+  <a href="https://smallville1979.github.io/london-benefits/">London</a>
+  <a href="https://smallville1979.github.io/teacher/">Become a Helper</a>
+</nav>
+
+<footer>
+  <p>Free · No sign-up · No tracking · Postcode data via postcodes.io (open data)</p>
+  <p style="margin-top:0.4rem">Part of the <a href="https://smallville1979.github.io/benefits-guide/" style="color:#aaa">Skint But Sorted</a> network</p>
+</footer>
+
+<script>
+// Council data — admin_district → council details
+// Covers most major UK councils. Falls back to GOV.UK search for unknowns.
+const COUNCIL_DATA = {
+  // North East
+  "Newcastle upon Tyne": { url: "https://www.newcastle.gov.uk/services/benefits-and-council-tax", ctr: "https://www.newcastle.gov.uk/services/benefits-and-council-tax/council-tax-reduction-scheme", housing: "https://www.newcastle.gov.uk/services/housing" },
+  "Sunderland": { url: "https://www.sunderland.gov.uk/benefits", ctr: "https://www.sunderland.gov.uk/ctr", housing: "https://www.sunderland.gov.uk/housing" },
+  "Gateshead": { url: "https://www.gateshead.gov.uk/benefits", ctr: "https://www.gateshead.gov.uk/ctr", housing: "https://www.gateshead.gov.uk/housing" },
+  "Middlesbrough": { url: "https://www.middlesbrough.gov.uk/benefits", ctr: "https://www.middlesbrough.gov.uk/ctr", housing: "https://www.middlesbrough.gov.uk/housing" },
+  "Durham": { url: "https://www.durham.gov.uk/benefits", ctr: "https://www.durham.gov.uk/ctr", housing: "https://www.durham.gov.uk/housing" },
+  // Yorkshire
+  "Leeds": { url: "https://www.leeds.gov.uk/benefits", ctr: "https://www.leeds.gov.uk/benefits/council-tax-support", housing: "https://www.leeds.gov.uk/housing" },
+  "Sheffield": { url: "https://www.sheffield.gov.uk/benefits", ctr: "https://www.sheffield.gov.uk/home/council-tax/council-tax-support", housing: "https://www.sheffield.gov.uk/housing" },
+  "Bradford": { url: "https://www.bradford.gov.uk/benefits", ctr: "https://www.bradford.gov.uk/ctr", housing: "https://www.bradford.gov.uk/housing" },
+  "Kirklees": { url: "https://www.kirklees.gov.uk/benefits", ctr: "https://www.kirklees.gov.uk/ctr", housing: "https://www.kirklees.gov.uk/housing" },
+  "Calderdale": { url: "https://www.calderdale.gov.uk/benefits", ctr: "https://www.calderdale.gov.uk/ctr", housing: "https://www.calderdale.gov.uk/housing" },
+  "Wakefield": { url: "https://www.wakefield.gov.uk/benefits", ctr: "https://www.wakefield.gov.uk/ctr", housing: "https://www.wakefield.gov.uk/housing" },
+  "Doncaster": { url: "https://www.doncaster.gov.uk/benefits", ctr: "https://www.doncaster.gov.uk/ctr", housing: "https://www.doncaster.gov.uk/housing" },
+  "Rotherham": { url: "https://www.rotherham.gov.uk/benefits", ctr: "https://www.rotherham.gov.uk/ctr", housing: "https://www.rotherham.gov.uk/housing" },
+  "York": { url: "https://www.york.gov.uk/benefits", ctr: "https://www.york.gov.uk/ctr", housing: "https://www.york.gov.uk/housing" },
+  "Hull": { url: "https://www.hullcc.gov.uk/benefits", ctr: "https://www.hullcc.gov.uk/ctr", housing: "https://www.hullcc.gov.uk/housing" },
+  // London boroughs
+  "Tower Hamlets": { url: "https://www.towerhamlets.gov.uk/benefits", ctr: "https://www.towerhamlets.gov.uk/ctr", housing: "https://www.towerhamlets.gov.uk/housing" },
+  "Hackney": { url: "https://hackney.gov.uk/benefits", ctr: "https://hackney.gov.uk/ctr", housing: "https://hackney.gov.uk/housing" },
+  "Newham": { url: "https://www.newham.gov.uk/benefits", ctr: "https://www.newham.gov.uk/ctr", housing: "https://www.newham.gov.uk/housing" },
+  "Southwark": { url: "https://www.southwark.gov.uk/benefits", ctr: "https://www.southwark.gov.uk/ctr", housing: "https://www.southwark.gov.uk/housing" },
+  "Lambeth": { url: "https://lambeth.gov.uk/benefits", ctr: "https://lambeth.gov.uk/ctr", housing: "https://lambeth.gov.uk/housing" },
+  "Islington": { url: "https://www.islington.gov.uk/benefits", ctr: "https://www.islington.gov.uk/ctr", housing: "https://www.islington.gov.uk/housing" },
+  "Camden": { url: "https://www.camden.gov.uk/benefits", ctr: "https://www.camden.gov.uk/ctr", housing: "https://www.camden.gov.uk/housing" },
+  "Haringey": { url: "https://www.haringey.gov.uk/benefits", ctr: "https://www.haringey.gov.uk/ctr", housing: "https://www.haringey.gov.uk/housing" },
+  "Lewisham": { url: "https://www.lewisham.gov.uk/benefits", ctr: "https://www.lewisham.gov.uk/ctr", housing: "https://www.lewisham.gov.uk/housing" },
+  "Greenwich": { url: "https://www.royalgreenwich.gov.uk/benefits", ctr: "https://www.royalgreenwich.gov.uk/ctr", housing: "https://www.royalgreenwich.gov.uk/housing" },
+  // Manchester
+  "Manchester": { url: "https://www.manchester.gov.uk/benefits", ctr: "https://www.manchester.gov.uk/ctr", housing: "https://www.manchester.gov.uk/housing" },
+  "Salford": { url: "https://www.salford.gov.uk/benefits", ctr: "https://www.salford.gov.uk/ctr", housing: "https://www.salford.gov.uk/housing" },
+  // Birmingham
+  "Birmingham": { url: "https://www.birmingham.gov.uk/benefits", ctr: "https://www.birmingham.gov.uk/ctr", housing: "https://www.birmingham.gov.uk/housing" },
+  // Bristol
+  "Bristol, City of": { url: "https://www.bristol.gov.uk/benefits", ctr: "https://www.bristol.gov.uk/ctr", housing: "https://www.bristol.gov.uk/housing" },
+  // Liverpool
+  "Liverpool": { url: "https://www.liverpool.gov.uk/benefits", ctr: "https://www.liverpool.gov.uk/ctr", housing: "https://www.liverpool.gov.uk/housing" }
+};
+
+// Regional guide mapping — postcodes to regional pages
+const REGION_MAP = [
+  { prefix: ["NE","SR","DH","DL","TS"], region: "north-east", name: "North East", url: "https://smallville1979.github.io/north-east-benefits/" },
+  { prefix: ["LS","BD","HX","HD","WF","S","DN","YO","HU"], region: "yorkshire", name: "Yorkshire", url: "https://smallville1979.github.io/yorkshire-benefits/" },
+  { prefix: ["E","EC","N","NW","SE","SW","W","WC","BR","CR","DA","EN","HA","IG","KT","RM","SM","TN","TW","UB","WD"], region: "london", name: "London", url: "https://smallville1979.github.io/london-benefits/" }
+];
+
+function setPostcode(pc) {
+  document.getElementById('postcodeInput').value = pc;
+  lookupPostcode();
+}
+
+function resetSearch() {
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('postcodeInput').value = '';
+  document.getElementById('error').style.display = 'none';
+}
+
+function getRegion(postcode) {
+  const area = postcode.replace(/[^A-Z]/g, '').toUpperCase();
+  for (const r of REGION_MAP) {
+    for (const p of r.prefix) {
+      if (area.startsWith(p)) return r;
+    }
+  }
+  return null;
+}
+
+async function lookupPostcode() {
+  const rawInput = document.getElementById('postcodeInput').value.trim().toUpperCase();
+  const postcode = rawInput.replace(/\s+/g, ' ');
+  const errEl = document.getElementById('error');
+  const loadEl = document.getElementById('loading');
+  const resultsEl = document.getElementById('results');
+  const btn = document.getElementById('searchBtn');
+
+  if (!postcode || postcode.length < 5) {
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+  loadEl.style.display = 'block';
+  resultsEl.style.display = 'none';
+  btn.disabled = true;
+
+  try {
+    const resp = await fetch('https://api.postcodes.io/postcodes/' + encodeURIComponent(postcode));
+    const data = await resp.json();
+
+    if (data.status !== 200) throw new Error('invalid');
+
+    const r = data.result;
+    const council = r.admin_district || 'your local council';
+    const region = r.region || r.european_electoral_region || '';
+    const constituencyName = r.parliamentary_constituency || '';
+    const lat = r.latitude;
+    const lng = r.longitude;
+    const pcFormatted = r.postcode;
+
+    // Area names
+    document.getElementById('areaName').textContent = council;
+    document.getElementById('areaMeta').textContent = (region ? region + ' · ' : '') + pcFormatted;
+
+    // Council links
+    document.getElementById('councilName').textContent = council;
+    const cd = COUNCIL_DATA[council];
+    if (cd) {
+      document.getElementById('councilBenefits').href = cd.url;
+      document.getElementById('councilCTR').href = cd.ctr;
+      document.getElementById('councilHousing').href = cd.housing;
+    } else {
+      const slug = encodeURIComponent(council + ' benefits');
+      document.getElementById('councilBenefits').href = 'https://www.google.com/search?q=' + slug;
+      document.getElementById('councilCTR').href = 'https://www.google.com/search?q=' + encodeURIComponent(council + ' council tax reduction apply');
+      document.getElementById('councilHousing').href = 'https://www.google.com/search?q=' + encodeURIComponent(council + ' housing help');
+    }
+
+    // Food bank links
+    document.getElementById('trussellLink').href = 'https://www.trusselltrust.org/get-help/find-a-foodbank/?pc=' + encodeURIComponent(pcFormatted);
+    document.getElementById('ifanLink').href = 'https://www.foodaidnetwork.org.uk/independent-food-banks-near-' + encodeURIComponent(pcFormatted.split(' ')[0].toLowerCase());
+
+    // CAB
+    document.getElementById('cabLink').href = 'https://www.citizensadvice.org.uk/about-us/contact-us/contact-us/search-for-your-local-citizens-advice/?postcode=' + encodeURIComponent(pcFormatted);
+
+    // Household Support Fund
+    if (cd) {
+      document.getElementById('hsf').href = cd.url;
+    } else {
+      document.getElementById('hsf').href = 'https://www.google.com/search?q=' + encodeURIComponent(council + ' household support fund');
+    }
+
+    // Regional guide
+    const postcodeArea = pcFormatted.match(/^([A-Z]{1,2})/)?.[1] || '';
+    const regData = getRegion(pcFormatted.replace(' ', ''));
+    const regionalCard = document.getElementById('regionalCard');
+    const regionalLinks = document.getElementById('regionalLinks');
+    if (regData) {
+      regionalLinks.innerHTML = '<li><a href="' + regData.url + '" target="_blank" rel="noopener">📍 ' + regData.name + ' benefits guide — local schemes, contacts and food banks →</a></li>';
+      regionalCard.style.display = 'block';
+    } else {
+      regionalCard.style.display = 'none';
+    }
+
+    loadEl.style.display = 'none';
+    resultsEl.style.display = 'block';
+    window.scrollTo(0, 0);
+
+  } catch (e) {
+    loadEl.style.display = 'none';
+    errEl.textContent = 'Could not find that postcode. Please check and try again.';
+    errEl.style.display = 'block';
+  }
+  btn.disabled = false;
+}
+
+document.getElementById('postcodeInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') lookupPostcode();
+});
+</script>
+</body>
+</html>
